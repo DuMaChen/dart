@@ -1,0 +1,25 @@
+# Keil build products (keep the project and vendor .lib dependencies).
+/MDK-ARM/chassis_task/
+*.o
+*.obj
+*.axf
+*.elf
+*.hex
+*.bin
+*.map
+*.lst
+*.crf
+*.d
+*.dep
+*.lnp
+*.htm
+*.html
+
+# Per-user IDE state and temporary files.
+*.uvguix.*
+*.bak
+*.tmp
+*.log
+*.scvd
+.DS_Store
+Thumbs.db
