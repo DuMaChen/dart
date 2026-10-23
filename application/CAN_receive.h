@@ -23,7 +23,6 @@
 
 #include "struct_typedef.h"
 
-#define GIMBAL_CAN hcan1
 #define SHOOT_CAN  hcan1
 
 /* CAN send and receive ID */
@@ -34,9 +33,6 @@ typedef enum
     CAN_2006_1_ID  = 0x202,//si gan
     CAN_3508_M2_ID = 0x203,
 		CAN_2006_2_ID = 0x204,// kan dao
-    CAN_YAW_MOTOR_ID = 0x205,//yaw 6020 id=1
-    CAN_PIT_MOTOR_ID = 0x206,//pitch 6020 id=2
-    CAN_GIMBAL_ALL_ID = 0x1FF,
 		CAN_RC_CH_ID = 0x208,
 		CAN_RC_S_ID = 0x209,
 		CAN_RC_KEY_ID = 0x20A,
@@ -62,23 +58,6 @@ typedef union {
     float fp32;
     uint32_t int32;
 } FloatToInt;
-/**
-  * @brief          send control current of motor (0x205, 0x206, 0x207, 0x208)
-  * @param[in]      yaw: (0x205) 6020 motor control current, range [-30000,30000] 
-  * @param[in]      pitch: (0x206) 6020 motor control current, range [-30000,30000]
-  * @param[in]      shoot: (0x207) 2006 motor control current, range [-10000,10000]
-  * @param[in]      rev: (0x208) reserve motor control current
-  * @retval         none
-  */
-/**
-  * @brief          发送电机控制电流(0x205,0x206,0x207,0x208)
-  * @param[in]      yaw: (0x205) 6020电机控制电流, 范围 [-30000,30000]
-  * @param[in]      pitch: (0x206) 6020电机控制电流, 范围 [-30000,30000]
-  * @param[in]      shoot: (0x207) 2006电机控制电流, 范围 [-10000,10000]
-  * @param[in]      rev: (0x208) 保留，电机控制电流
-  * @retval         none
-  */
-extern void CAN_cmd_gimbal(int16_t yaw, int16_t pitch, int16_t rev_0, int16_t rev);
 
 extern void CAN_cmd_shoot(int16_t L_3508,int16_t motor_2006_1, int16_t R_3508, int16_t motor_2006_2);
 
@@ -113,29 +92,6 @@ extern void CAN_cmd_chassis_reset_ID(void);
   */
 extern void CAN_cmd_chassis(int16_t motor1, int16_t motor2, int16_t motor3, int16_t motor4);
 
-/**
-  * @brief          return the yaw 6020 motor data point
-  * @param[in]      none
-  * @retval         motor data point
-  */
-/**
-  * @brief          返回yaw 6020电机数据指针
-  * @param[in]      none
-  * @retval         电机数据指针
-  */
-extern const motor_measure_t *get_yaw_gimbal_motor_measure_point(void);
-
-/**
-  * @brief          return the pitch 6020 motor data point
-  * @param[in]      none
-  * @retval         motor data point
-  */
-/**
-  * @brief          返回pitch 6020电机数据指针
-  * @param[in]      none
-  * @retval         电机数据指针
-  */
-extern const motor_measure_t *get_pitch_gimbal_motor_measure_point(void);
 
 /**
   * @brief          return the trigger 2006 motor data point

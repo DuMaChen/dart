@@ -404,14 +404,12 @@ void missile_task(void const *pvParameters)
 				if(switch_is_down(Missle_control.shoot_rc->rc.s[0]))		
 				{
 					CAN_cmd_shoot(0,0,0, 0);
-					CAN_cmd_gimbal(0, 0, 0, 0);			 
 				}			
 				else
 				{//left-p right-n loading
 				//left-n right-p inverse
 				CAN_cmd_shoot(Missle_control.L_3508.give_current,Missle_control.given_1_current,Missle_control.R_3508.give_current, Missle_control.given_2_current);//Missle_control.R_3508.give_current
 				//CAN_cmd_shoot(2000,0, -2000, 0);
-				CAN_cmd_gimbal(Missle_control.motor_6020.given_current, 0, 0, 0);			  
 				}
 				
         vTaskDelay(GIMBAL_CONTROL_TIME);
@@ -422,28 +420,23 @@ void missile_task(void const *pvParameters)
 static void missile_init(void)
 {
 	
-    static const fp32 speed_6020_pid[3] = {3600, 0, 0};;
 		static const fp32 R_3508_speed_pid[3] = {10,0.1,0};
 		static const fp32 L_3508_speed_pid[3] = {10,0.1,0};
 		static const fp32 Trigger_speed_pid[3] = {TRIGGER_ANGLE_PID_KP, TRIGGER_ANGLE_PID_KI, TRIGGER_ANGLE_PID_KD};
 		static const fp32 Trigger_angle_pid[3] = {TRIGGER_ANGLE_PID_KP, TRIGGER_ANGLE_PID_KI, TRIGGER_ANGLE_PID_KD};
 		
     Missle_control.currentState = INITIALIZE;
-		Missle_control.motor_6020.offset_ecd = 0;//6020电机编码器中值
     //遥控器指针
     Missle_control.shoot_rc = get_remote_control_point();
     //电机指针
 		Missle_control.motor_2006_measure_1= get_motor_2006_1_measure_point();
 		Missle_control.motor_2006_measure_2= get_motor_2006_2_measure_point();
-    Missle_control.motor_6020.gimbal_motor_measure = get_yaw_gimbal_motor_measure_point();
 		Missle_control.R_3508.motor_measure = get_R_3508_measure_point();
 		Missle_control.L_3508.motor_measure = get_L_3508_measure_point();
     //初始化PID
 		PID_init(&Missle_control.motor_2006_1_speed_pid, PID_POSITION, Trigger_speed_pid, TRIGGER_READY_PID_MAX_OUT, TRIGGER_READY_PID_MAX_IOUT);
 		PID_init(&Missle_control.motor_2006_2_speed_pid, PID_POSITION, Trigger_speed_pid, TRIGGER_READY_PID_MAX_OUT, TRIGGER_READY_PID_MAX_IOUT);
 		PID_init(&Missle_control.motor_2006_angle_pid, PID_POSITION, Trigger_angle_pid, -4, 4);
-		gimbal_PID_init(&Missle_control.motor_6020.gimbal_motor_relative_angle_pid, 2, 0, 50,0, 0.1);
-		PID_init(&Missle_control.motor_6020.gimbal_motor_gyro_pid, PID_POSITION, speed_6020_pid, 30000, 5000);
 		PID_init(&Missle_control.R_3508_pid, PID_POSITION, R_3508_speed_pid, 10000, 7000);
 		PID_init(&Missle_control.L_3508_pid, PID_POSITION, L_3508_speed_pid,	10000, 7000 );
 		
@@ -494,7 +487,6 @@ static void missile_feedback_update(missile_control_t *feedback_update)
 		Missle_control.key_1 =	BUTTEN_TRIG_PIN_L;//bottom
 		Missle_control.key_2 =	BUTTEN_TRIG_PIN_R;//top-R
 		Missle_control.key_3 =	BUTTEN_TRIG_PIN_R1;//top-L
-		feedback_update->motor_6020.relative_angle = motor_ecd_to_angle_change(feedback_update->motor_6020.gimbal_motor_measure->ecd,feedback_update->motor_6020.offset_ecd);
 		//二阶低通滤波
     speed_fliter_1 = speed_fliter_2;
     speed_fliter_2 = speed_fliter_3;
@@ -554,7 +546,6 @@ static void missile_control_loop(missile_control_t *control)
 		if (control->currentState == INITIALIZE)								
 		{
 //			  SysTick_Init();
-//        control->motor_6020.given_current = 1;
 				control->R_3508.speed_set = 0.0f;
 				control->L_3508.speed_set = 0.0f;
 				control->motor_2006_1_speed_set = 0;
@@ -568,7 +559,6 @@ static void missile_control_loop(missile_control_t *control)
 		else if (control->currentState == STRENGTH)								
 		{
 //					  control->motor_2006_1_speed_set = Missle_control.shoot_rc->rc.ch[3] * 0.05;
-				control->motor_6020.relative_angle_set = 2.09;
 		}
 		else if (control->currentState == STRENGTH_STOP)								
 		{
@@ -599,7 +589,6 @@ static void missile_control_loop(missile_control_t *control)
 	
         control->R_3508.speed_set = -SPEED_3508;
 				control->L_3508.speed_set = SPEED_3508;	
-				control->motor_6020.relative_angle_set = 1;
 				
 			 
     }
@@ -653,11 +642,9 @@ static void missile_control_loop(missile_control_t *control)
 			 }
 //			  control->R_3508.speed_set = 0.0f;
 //				control->L_3508.speed_set = -0.0f;	
-			  control->motor_6020.relative_angle_set = 1;
 			if(switch_is_mid(Missle_control.shoot_rc->rc.s[1]))	
 				{
         __HAL_TIM_SetCompare(&htim1, TIM_CHANNEL_1, TRIGGER_DOWN);//trigger舵机 
-							  control->motor_6020.relative_angle_set = 1;
 
 			// __HAL_TIM_SetCompare(&htim1, TIM_CHANNEL_2, 2300);/kandao舵机 
   
@@ -665,7 +652,6 @@ static void missile_control_loop(missile_control_t *control)
 			}
 		else if (control->currentState == LAUNCH_COMPLETE)								
 		{
-			  control->motor_6020.relative_angle_set = 1;
         
 			
     }
@@ -674,14 +660,11 @@ static void missile_control_loop(missile_control_t *control)
 	      //__HAL_TIM_SetCompare(&htim1, TIM_CHANNEL_1, 1000);//舵机打开   
 			  //__HAL_TIM_SetCompare(&htim1, TIM_CHANNEL_2, -7000);
 //			  SysTick_Init();
-//        control->motor_6020.given_current = 1;
 //				control->R_3508.speed_set = 0.0f;
 //				control->L_3508.speed_set = 0.0f;
-//			  control->motor_6020.relative_angle_set = 1;
 				control->motor_2006_1_speed_set = 0;
 				control->motor_2006_2_speed_set = 0;
 			  control->ecd_2006_2_count = COUNT_2006;
-			  control->motor_6020.relative_angle_set = 1 + 2.09 * TIME ;
 				CHECK_3508_R = 0;
 				CHECK_3508_L = 0;
 			  CHECK3508 = 0;
@@ -699,7 +682,6 @@ static void missile_control_loop(missile_control_t *control)
 			  __HAL_TIM_SetCompare(&htim1, TIM_CHANNEL_1, TRIGGER_UP);//trigger back
 			  control->R_3508.speed_set = -SPEED_3508;
 				control->L_3508.speed_set = SPEED_3508;	
-			  control->motor_6020.relative_angle_set = 1 + 2.09 * TIME ;
 			  LOADING = 1;
 			  LAUNCHCOMPLETE = 1;//reset trigger judgement
         
@@ -710,7 +692,6 @@ static void missile_control_loop(missile_control_t *control)
 	
         control->R_3508.speed_set = -SPEED_3508;
 				control->L_3508.speed_set = SPEED_3508;	
-//				control->motor_6020.relative_angle_set = 1;
 				control->motor_2006_1_speed_set = 0;
 			 if (!Missle_control.key_1 ) //微动开关判断
 			{
@@ -734,7 +715,6 @@ static void missile_control_loop(missile_control_t *control)
 			
 //			  control->R_3508.speed_set = 500.0f;
 //				control->L_3508.speed_set = -500.0f;	
-//			  control->motor_6020.relative_angle_set = 0.6+0.55*TIME ;
 //			  TIME = TIME + 1;
 						
 //			//if(control->L_3508.total_ecd<=ERROR_ENC_3508 && control->L_3508.total_ecd>=-ERROR_ENC_3508 )
@@ -756,21 +736,17 @@ static void missile_control_loop(missile_control_t *control)
     }
 		else if (control->currentState == AGAIN_SLIDE_LIMIT)								
 		{
-//        control->motor_6020.relative_angle_set = 2.12+2.04*TIME;//0.6+0.55*TIME ;
 			  if (TIME == 0)
 				{
-            control->motor_6020.relative_angle_set = 2.09;//0.6+0.55*TIME ;                        kuai 08 man 09
 					// left + right -        0.02
 			      control->motor_2006_2_speed_set = - SPEED_2006;
 				}
         else if (TIME == 1)
 				{
-			      control->motor_6020.relative_angle_set = 2.12	+2.02;//0.6+0.55*TIME ;                   man 09
 			      control->motor_2006_2_speed_set = - SPEED_2006;
 				}
         else if (TIME == 2)
 				{
-            control->motor_6020.relative_angle_set = 2.11+2.04+2.11;//0.6+0.55*TIME ;                man 13
 			      control->motor_2006_2_speed_set = - SPEED_2006;
 				}
 				TIME = TIME + 1;
@@ -793,7 +769,6 @@ static void missile_control_loop(missile_control_t *control)
 			  		
 			  control->R_3508.speed_set = 0.0f;
 				control->L_3508.speed_set = -0.0f;	
-//			 control->motor_6020.relative_angle_set = 1;
 			  LOADING = 0;
 			
     }
@@ -832,7 +807,6 @@ static void missile_control_loop(missile_control_t *control)
 				 CHECK3508 = 1;
 			 }
 
-			  control->motor_6020.relative_angle_set = 1 + 2.09 * TIME ;
 			__HAL_TIM_SetCompare(&htim1, TIM_CHANNEL_2, PUSH_UP);
 			if(switch_is_mid(Missle_control.shoot_rc->rc.s[1]))	
 				{
@@ -859,10 +833,6 @@ static void missile_control_loop(missile_control_t *control)
 		//2006_2pid计算
 	  PID_calc(&control->motor_2006_2_speed_pid, control->motor_2006_2_speed, control->motor_2006_2_speed_set);
     control->given_2_current = (int16_t)(control->motor_2006_2_speed_pid.out);
-		//6020pid计算
-		control->motor_6020.motor_gyro_set = gimbal_PID_calc(&control->motor_6020.gimbal_motor_relative_angle_pid, control->motor_6020.relative_angle, control->motor_6020.relative_angle_set, control->motor_6020.motor_gyro);
-		control->motor_6020.current_set = PID_calc(&control->motor_6020.gimbal_motor_gyro_pid, control->motor_6020.motor_gyro, control->motor_6020.motor_gyro_set);
-		control->motor_6020.given_current = (int16_t)(control->motor_6020.current_set);
 }
 static void missile_state_transition(missile_control_t *machine) 
 {
@@ -1310,8 +1280,6 @@ static void gimbal_init(gimbal_control_t *init)
 //		static const fp32 Yaw_speed_AUTO_pid[3] = {YAW_SPEED_AUTO_PID_KP, YAW_SPEED_AUTO_PID_KI, YAW_SPEED_AUTO_PID_KD};
 //		static const fp32 Pitch_speed_AUTO_pid[3] = {PITCH_SPEED_AUTO_PID_KP, PITCH_SPEED_AUTO_PID_KI, PITCH_SPEED_AUTO_PID_KD};
 //    //电机数据指针获取
-//    init->gimbal_yaw_motor.gimbal_motor_measure = get_yaw_gimbal_motor_measure_point();
-//    init->gimbal_pitch_motor.gimbal_motor_measure = get_pitch_gimbal_motor_measure_point();
 //    //陀螺仪数据指针获取
 //    init->gimbal_INT_angle_point = get_INS_angle_point();
 //    init->gimbal_INT_gyro_point = get_gyro_data_point();

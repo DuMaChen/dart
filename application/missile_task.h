@@ -401,7 +401,6 @@ typedef struct {
 		const RC_ctrl_t *shoot_rc;
     const motor_measure_t *motor_2006_measure_1;
 		const motor_measure_t *motor_2006_measure_2;
-		gimbal_motor_t motor_6020;
     motor_3508_t R_3508;
     motor_3508_t L_3508;
 		pid_type_def R_3508_pid;
