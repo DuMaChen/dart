@@ -21,5 +21,7 @@
 *.tmp
 *.log
 *.scvd
+*.dbgconf
+*.dbgconf.base@*
 .DS_Store
 Thumbs.db
