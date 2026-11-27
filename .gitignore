@@ -25,3 +25,14 @@
 *.dbgconf.base@*
 .DS_Store
 Thumbs.db
+
+# CMake build outputs
+/build/
+compile_commands.json
+
+# Local editor settings and generated files for both firmware projects
+.clangd
+.settings/
+.vscode/
+CMakeUserPresets.json
+/firmware/force_sensor/build/

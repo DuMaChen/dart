@@ -55,14 +55,15 @@
 #define KEY_PRESSED_OFFSET_V            ((uint16_t)1 << 14)
 #define KEY_PRESSED_OFFSET_B            ((uint16_t)1 << 15)
 /* ----------------------- Data Struct ------------------------------------- */
-typedef __packed struct
+#pragma pack(push, 1)
+typedef struct
 {
-        __packed struct
+        struct
         {
                 int16_t ch[5];
                 char s[2];
         } rc;
-        __packed struct
+        struct
         {
                 int16_t x;
                 int16_t y;
@@ -70,7 +71,7 @@ typedef __packed struct
                 uint8_t press_l;
                 uint8_t press_r;
         } mouse;
-        __packed struct
+        struct
         {
                 uint16_t v;
 								uint16_t key_W, key_S, key_A, key_D;  
@@ -78,10 +79,10 @@ typedef __packed struct
 								uint16_t key_R, key_F, key_G, key_Z;       
 								uint16_t key_X, key_C, key_V, key_B;
         } key;
-				__packed union
+				union
         {
                 uint16_t key_code;
-                __packed struct
+                struct
                 {
                         uint16_t W : 1;
                         uint16_t S : 1;
@@ -102,6 +103,7 @@ typedef __packed struct
                 } bit;
         } kb;
 } RC_ctrl_t;
+#pragma pack(pop)
 
 typedef struct
 {

@@ -41,8 +41,7 @@
 #include "detect_task.h"
 #include "INS_task.h"
 #include "led_flow_task.h"
-#include "AutoGimbal.h"
-#include "bsp_usart.h"
+#include "missile_task.h"
 #include "SolveTrajectory.h"
 /* USER CODE END Includes */
 
@@ -133,7 +132,6 @@ int main(void)
   delay_init();
   cali_param_init();
   remote_control_init();
-	usart1_tx_dma_init();
 	
 	PWM_init(&htim1,TIM_CHANNEL_1);//right side pin C1--kan dao
 	PWM_init(&htim1,TIM_CHANNEL_2);//pin C2--trigger
@@ -144,7 +142,6 @@ int main(void)
 //	TIM1->CCR3=2300;
 //	TIM1->CCR4=700;
 
-	AUTO_control_init();
 	initSTValue();
   /* USER CODE END 2 */
 

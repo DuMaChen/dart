@@ -37,7 +37,8 @@ typedef enum
 //    uint8_t game_progress : 4;
 //    uint16_t stage_remain_time;
 //} ext_game_state_t;
-typedef __packed struct //0001
+#pragma pack(push, 1)
+typedef struct //0001
 {
  uint8_t game_type : 4;
  uint8_t game_progress : 4;
@@ -45,11 +46,11 @@ typedef __packed struct //0001
  uint64_t SyncTimeStamp;
 }ext_game_state_t;
 
-typedef __packed struct //0002
+typedef struct //0002
 {
     uint8_t winner;
 } ext_game_result_t;
-typedef __packed struct
+typedef struct
 {
     uint16_t red_1_robot_HP;
     uint16_t red_2_robot_HP;
@@ -66,12 +67,12 @@ typedef __packed struct
     uint16_t blue_7_robot_HP;
     uint16_t blue_base_HP;
 } ext_game_robot_HP_t;
-typedef __packed struct //0101
+typedef struct //0101
 {
     uint32_t event_type;
 } ext_event_data_t;
 
-typedef __packed struct //0x0102
+typedef struct //0x0102
 {
     uint8_t supply_projectile_id;
     uint8_t supply_robot_id;
@@ -80,14 +81,14 @@ typedef __packed struct //0x0102
 } ext_supply_projectile_action_t;
 
 
-typedef __packed struct //0x0103
+typedef struct //0x0103
 {
     uint8_t supply_projectile_id;
     uint8_t supply_robot_id;
     uint8_t supply_num;
 } ext_supply_projectile_booking_t;
 
-typedef __packed struct
+typedef struct
 {
     uint8_t level;
     uint8_t foul_robot_id;
@@ -107,7 +108,7 @@ typedef __packed struct
 //    uint8_t mains_power_shooter_output : 1;
 //} ext_game_robot_state_t;
 
-typedef __packed struct //0x0201
+typedef struct //0x0201
 {
 	uint8_t robot_id;
 	uint8_t robot_level;
@@ -121,7 +122,7 @@ typedef __packed struct //0x0201
 	uint8_t power_management_shooter_output : 1;
 }ext_game_robot_state_t;
 
-typedef __packed struct //0x0202
+typedef struct //0x0202
 {
  uint16_t chassis_voltage;
  uint16_t chassis_current;
@@ -132,7 +133,7 @@ typedef __packed struct //0x0202
  uint16_t shooter_42mm_barrel_heat;
 }ext_power_heat_data_t;
 
-typedef __packed struct //0x0203
+typedef struct //0x0203
 {
     float x;
     float y;
@@ -140,34 +141,34 @@ typedef __packed struct //0x0203
     float yaw;
 } ext_game_robot_pos_t;
 
-typedef __packed struct //0x0204
+typedef struct //0x0204
 {
     uint8_t power_rune_buff;
 } ext_buff_musk_t;
 
-typedef __packed struct //0x0205
+typedef struct //0x0205
 {
     uint8_t energy_point;
     uint8_t attack_time;
 } aerial_robot_energy_t;
 
-typedef __packed struct //0x0206
+typedef struct //0x0206
 {
     uint8_t armor_type : 4;
     uint8_t hurt_type : 4;
 } ext_robot_hurt_t;
 
-typedef __packed struct //0x0207
+typedef struct //0x0207
 {
     uint8_t bullet_type;
     uint8_t bullet_freq;
     float bullet_speed;
 } ext_shoot_data_t;
-typedef __packed struct
+typedef struct
 {
     uint8_t bullet_remaining_num;
 } ext_bullet_remaining_t;
-typedef __packed struct //0x0301
+typedef struct //0x0301
 {
     uint16_t send_ID;
     uint16_t receiver_ID;
@@ -176,7 +177,7 @@ typedef __packed struct //0x0301
     uint8_t *data;
 } ext_student_interactive_data_t;
 
-typedef __packed struct
+typedef struct
 {
     float data1;
     float data2;
@@ -185,15 +186,16 @@ typedef __packed struct
 } custom_data_t;
 
 
-typedef __packed struct
+typedef struct
 {
     uint8_t data[64];
 } ext_up_stream_data_t;
 
-typedef __packed struct
+typedef struct
 {
     uint8_t data[32];
 } ext_download_stream_data_t;
+#pragma pack(pop)
 
 
 

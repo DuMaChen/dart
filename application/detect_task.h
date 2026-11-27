@@ -78,7 +78,8 @@ enum errorList
     ERROR_LIST_LENGHT,
 };
 
-typedef __packed struct
+#pragma pack(push, 1)
+typedef struct
 {
     uint32_t new_time;
     uint32_t last_time;
@@ -97,6 +98,7 @@ typedef __packed struct
     void (*solve_lost_fun)(void);
     void (*solve_data_error_fun)(void);
 } error_t;
+#pragma pack(pop)
 
 
 /**

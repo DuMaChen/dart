@@ -35,6 +35,7 @@
 #include "referee_usart_task.h"
 #include "AutoGimbal.h"
 #include "Service_USB.h"
+#include "bsp_usart.h"
 
 /* USER CODE END Includes */
 
@@ -159,6 +160,9 @@ void MX_FREERTOS_Init(void) {
 
     osThreadDef(REFEREE, referee_usart_task, osPriorityNormal, 0, 128);
     referee_usart_task_handle = osThreadCreate(osThread(REFEREE), NULL);
+
+    osThreadDef(forceTelemetry, usart1_telemetry_task, osPriorityBelowNormal, 0, 256);
+    (void)osThreadCreate(osThread(forceTelemetry), NULL);
 
 //    osThreadDef(PC_voision, PC_vosion_task, osPriorityNormal, 0, 128);
 //    PC_vosion_task_handle = osThreadCreate(osThread(PC_voision), NULL);

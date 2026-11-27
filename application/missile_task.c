@@ -366,7 +366,7 @@ void calculate_motor3508_total_angle(motor_3508_t *motor_data)
 
 //motor current 
 //发送的电机电流
-static int16_t yaw_can_set_current = 0, pitch_can_set_current = 0,shoot_can_set_current = 0;
+int16_t yaw_can_set_current = 0, pitch_can_set_current = 0,shoot_can_set_current = 0;
 
 /**
   * @brief          missile task, osDelay GIMBAL_CONTROL_TIME (1ms) 

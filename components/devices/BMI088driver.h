@@ -46,13 +46,15 @@
 #define BMI088_GYRO_125_SEN     0.000066579027251980956150958662738366f
 
 
-typedef __packed struct BMI088_RAW_DATA
+#pragma pack(push, 1)
+typedef struct BMI088_RAW_DATA
 {
     uint8_t status;
     int16_t accel[3];
     int16_t temp;
     int16_t gyro[3];
 } bmi088_raw_data_t;
+#pragma pack(pop)
 
 typedef struct BMI088_REAL_DATA
 {

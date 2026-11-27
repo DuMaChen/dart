@@ -19,7 +19,8 @@
 /**@brief:���ͽṹ�����?
  *@param:pitch���� yaw����
  */
-__packed struct __PackToVision_Def 
+#pragma pack(push, 1)
+struct __PackToVision_Def 
 {
     // uint8_t head;
 
@@ -42,6 +43,7 @@ __packed struct __PackToVision_Def
     float aim_z;
     uint16_t checksum;
 };
+#pragma pack(pop)
 
 typedef struct __PackToVision_Def PackToVision_Def;
 

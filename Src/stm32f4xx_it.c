@@ -22,9 +22,9 @@
 #include "main.h"
 #include "stm32f4xx_it.h"
 #include "cmsis_os.h"
-#include "AutoGimbal.h"
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "bsp_usart.h"
 /* USER CODE END Includes */
 
 /* Private typedef -----------------------------------------------------------*/
@@ -60,7 +60,6 @@
 /* External variables --------------------------------------------------------*/
 extern CAN_HandleTypeDef hcan1;
 extern CAN_HandleTypeDef hcan2;
-extern UART_HandleTypeDef huart1;
 extern DMA_HandleTypeDef hdma_usart1_rx;
 extern DMA_HandleTypeDef hdma_usart1_tx;
 extern PCD_HandleTypeDef hpcd_USB_OTG_FS;
@@ -288,23 +287,7 @@ void DMA2_Stream7_IRQHandler(void)
   */
 void USART1_IRQHandler(void)
 {
-  /* USER CODE BEGIN USART1_IRQn 0 */
-  if (RESET != __HAL_UART_GET_FLAG(&huart1, UART_FLAG_IDLE))
-  {
-    while (__HAL_DMA_GET_COUNTER(huart1.hdmatx) != 0)
-    {
-				;
-    }
-    // 	//接收完成清除标志?
-    __HAL_UART_CLEAR_PEFLAG(&huart1);
-    // 自定义的中断外理函数
-    Usart1Receive_IDLE();
-  }
-  /* USER CODE END USART1_IRQn 0 */
-  HAL_UART_IRQHandler(&huart1);
-  /* USER CODE BEGIN USART1_IRQn 1 */
-
-  /* USER CODE END USART1_IRQn 1 */
+  usart1_telemetry_irq();
 }
 /* USER CODE END 1 */
 /************************ (C) COPYRIGHT STMicroelectronics *****END OF FILE****/
